@@ -13,6 +13,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false # 한쪽 OS 가 실패해도 다른 쪽 빌드는 끝까지
       matrix:
         include:
           - os: windows-latest

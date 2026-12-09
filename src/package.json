@@ -18,10 +18,12 @@
       "preload.js",
       "settings.js",
       "wav.js",
-      "engines/**",
+      "engines/*.js",
       "index.html",
       "renderer.js",
-      "style.css"
+      "style.css",
+      "!node_modules/onnxruntime-node/bin/napi-v*/!(${platform})/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/${platform}/!(${arch})/**"
     ],
     "asarUnpack": [
       "node_modules/onnxruntime-node/bin/**"
@@ -31,11 +33,7 @@
     },
     "win": {
       "target": "portable",
-      "signAndEditExecutable": false,
-      "files": [
-        "!node_modules/onnxruntime-node/bin/napi-v*/{linux,darwin}/**",
-        "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**"
-      ]
+      "signAndEditExecutable": false
     },
     "portable": {
       "artifactName": "TTS-Player-${version}-win-x64.exe"
@@ -47,10 +45,7 @@
       ],
       "category": "public.app-category.utilities",
       "identity": null,
-      "artifactName": "TTS-Player-${version}-mac-${arch}.${ext}",
-      "files": [
-        "!node_modules/onnxruntime-node/bin/napi-v*/{linux,win32}/**"
-      ]
+      "artifactName": "TTS-Player-${version}-mac-${arch}.${ext}"
     }
   },
   "devDependencies": {
