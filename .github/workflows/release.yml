@@ -28,7 +28,7 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false' # 코드 서명 인증서 없이 빌드
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
