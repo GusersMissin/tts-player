@@ -29,6 +29,7 @@ function play(item) {
   audio.src = item.audioUrl;
   setState(item, 'playing', '재생 중');
   audio.play().catch((err) => {
+    if (err.name === 'AbortError') return; // 다른 기록 재생·정지로 끊긴 것: 오류 아님
     setState(item, 'ready', `재생 실패: ${err.message}`);
     playingItem = null;
   });
@@ -49,13 +50,15 @@ function addItem(text) {
   item.querySelector('.text').textContent = text;
   item.querySelector('time').textContent = time;
   item.addEventListener('click', () => {
-    if (item.dataset.state === 'error') synthesize(item, text);
+    if (selecting) toggleSelected(item);
+    else if (item.dataset.state === 'error') synthesize(item, text);
     else if (item.dataset.state === 'loading') return;
     else if (item === playingItem) stop();
     else play(item);
   });
   history.append(item);
   history.scrollTop = history.scrollHeight;
+  updateSelectionUi();
   return item;
 }
 
@@ -63,13 +66,84 @@ async function synthesize(item, text) {
   setState(item, 'loading', '음성 생성 중…');
   try {
     const bytes = await window.tts.synthesize(text);
+    if (!item.isConnected) return; // 생성 중에 지운 기록
     item.audioUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
-    play(item);
+    if (selecting) setState(item, 'ready');
+    else play(item);
   } catch (err) {
+    if (!item.isConnected) return;
     const msg = String(err.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
     setState(item, 'error', `${msg} · 눌러서 다시 시도`);
   }
 }
+
+// ───────── 선택 삭제 ─────────
+
+const bar = document.getElementById('bar');
+const selectModeBtn = document.getElementById('select-mode');
+const selectCount = document.getElementById('select-count');
+const selectAllBtn = document.getElementById('select-all');
+const deleteSelectedBtn = document.getElementById('delete-selected');
+let selecting = false;
+
+const items = () => [...history.querySelectorAll('.item')];
+const selectedItems = () => items().filter((i) => i.classList.contains('selected'));
+
+function setSelecting(on) {
+  selecting = on && items().length > 0;
+  document.body.classList.toggle('selecting', selecting);
+  bar.querySelector('.bar-normal').hidden = selecting;
+  bar.querySelector('.bar-select').hidden = !selecting;
+  if (selecting) stop();
+  else for (const i of items()) i.classList.remove('selected');
+  updateSelectionUi();
+  if (!selecting) input.focus();
+}
+
+function toggleSelected(item) {
+  item.classList.toggle('selected');
+  item.setAttribute('aria-pressed', item.classList.contains('selected'));
+  updateSelectionUi();
+}
+
+function updateSelectionUi() {
+  const all = items().length;
+  const n = selectedItems().length;
+  selectModeBtn.disabled = all === 0;
+  selectCount.textContent = `${n}개 선택`;
+  deleteSelectedBtn.disabled = n === 0;
+  deleteSelectedBtn.textContent = n ? `삭제 (${n})` : '삭제';
+  selectAllBtn.textContent = n === all && all > 0 ? '선택 해제' : '전체 선택';
+}
+
+function removeItems(list) {
+  for (const item of list) {
+    if (item === playingItem) stop();
+    if (item.audioUrl) URL.revokeObjectURL(item.audioUrl);
+    item.remove();
+  }
+  empty.hidden = items().length > 0;
+  if (items().length === 0) setSelecting(false);
+  else updateSelectionUi();
+}
+
+selectModeBtn.addEventListener('click', () => setSelecting(true));
+document.getElementById('select-done').addEventListener('click', () => setSelecting(false));
+selectAllBtn.addEventListener('click', () => {
+  const selectAll = selectedItems().length !== items().length;
+  for (const i of items()) {
+    i.classList.toggle('selected', selectAll);
+    i.setAttribute('aria-pressed', selectAll);
+  }
+  updateSelectionUi();
+});
+deleteSelectedBtn.addEventListener('click', () => removeItems(selectedItems()));
+
+document.addEventListener('keydown', (e) => {
+  if (!selecting || document.getElementById('settings').open) return;
+  if (e.key === 'Escape') setSelecting(false);
+  if (e.key === 'Delete' && selectedItems().length) removeItems(selectedItems());
+});
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();

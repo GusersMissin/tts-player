@@ -114,10 +114,6 @@ body {
 
 /* ───────── 상단 바 ───────── */
 #bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   padding: 6px 10px 6px 16px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
@@ -205,3 +201,48 @@ code { font-size: 12px; }
 #settings-form button[hidden] { display: none; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .meta time { white-space: nowrap; flex-shrink: 0; }
+
+/* ───────── 선택 삭제 ───────── */
+.bar-normal, .bar-select { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+.bar-normal[hidden], .bar-select[hidden] { display: none; }
+#engine-label, #select-count { flex: 1; }
+#select-count { color: var(--text); font-weight: 600; }
+.bar-btn {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bar-btn:hover:not(:disabled) { border-color: var(--accent); }
+.bar-btn:disabled { opacity: .4; cursor: default; }
+.bar-btn.danger { color: var(--error); }
+.bar-btn.danger:hover:not(:disabled) { border-color: var(--error); }
+
+body.selecting .item { position: relative; padding-left: 40px; cursor: pointer; }
+body.selecting .item::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -9px;
+  border: 1.5px solid var(--muted);
+  border-radius: 5px;
+  background: var(--surface);
+}
+body.selecting .item.selected { border-color: var(--accent); background: var(--playing); }
+body.selecting .item.selected::before {
+  content: "✓";
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
