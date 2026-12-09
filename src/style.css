@@ -178,6 +178,12 @@ fieldset[hidden] { display: none; }
 .panel input[type="range"] { accent-color: var(--accent); }
 .panel output { font-size: 12px; color: var(--muted); }
 .panel input:invalid { border-color: var(--error); }
+.panel label.check { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.panel input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+#mic-panel { padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* 가상 마이크 켜짐: 헤더 버튼을 강조 */
+#mic-mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
 
 .model-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 #model-status { flex: 1; color: var(--muted); }

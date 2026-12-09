@@ -11,6 +11,8 @@
   <header id="bar">
     <div class="bar-normal">
       <span id="engine-label"></span>
+      <button type="button" id="mic-mode" class="bar-btn" aria-pressed="false"
+              title="TTS 소리를 가상 마이크로 보냅니다 (VB-CABLE·BlackHole 필요)">🎙 가상 마이크</button>
       <button type="button" id="select-mode" class="bar-btn" disabled>선택</button>
       <button type="button" id="open-settings" title="설정" aria-label="설정">⚙</button>
     </div>
@@ -76,6 +78,16 @@
         <label>속도 <input type="range" name="sy-rate" min="0.5" max="2" step="0.1">
           <output id="sy-rate-out"></output></label>
         <p class="hint" id="sy-hint"></p>
+      </fieldset>
+
+      <fieldset class="panel" id="mic-panel">
+        <legend>가상 마이크</legend>
+        <p class="hint">켜면 TTS 소리를 가상 오디오 케이블로 보내, Discord·Zoom 같은 앱에서 마이크처럼 쓸 수 있습니다.
+          가상 오디오 드라이버(<a href="https://vb-audio.com/Cable/" class="external">VB-CABLE</a>,
+          Mac은 <a href="https://github.com/ExistentialAudio/BlackHole" class="external">BlackHole</a>)를 설치한 경우에만 쓸 수 있습니다.</p>
+        <label>보낼 장치 <select name="mic-device" id="mic-device"></select></label>
+        <label class="check"><input type="checkbox" name="mic-monitor"> 내 스피커로도 같이 듣기</label>
+        <p class="hint" id="mic-hint"></p>
       </fieldset>
 
       <div class="actions">

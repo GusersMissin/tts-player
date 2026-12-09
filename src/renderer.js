@@ -5,9 +5,75 @@ const input = document.getElementById('input');
 const stopBtn = document.getElementById('stop');
 const engineLabel = document.getElementById('engine-label');
 
-const audio = new Audio();
+const audio = new Audio();        // 기본 스피커. 가상 마이크를 켜면 가상 오디오 장치
+const monitorAudio = new Audio(); // 가상 마이크를 켰을 때 "내 스피커로도 듣기"
 let playingItem = null;
 let state = null; // settings:get 결과
+
+// ───────── 가상 마이크 ─────────
+
+// 가상 오디오 케이블 드라이버가 만드는 재생 장치 이름
+const VIRTUAL_DEVICE = /CABLE|VB-Audio|Voicemeeter|BlackHole|Loopback|Soundflower/i;
+// 여러 개면 보통 쓰는 장치를 먼저 (VB-CABLE은 "CABLE In 16ch"도 함께 생긴다)
+const PREFERRED_DEVICE = /CABLE Input|BlackHole 2ch/i;
+const micBtn = document.getElementById('mic-mode');
+let virtualDevices = []; // [{ deviceId, label }]
+
+async function refreshDevices() {
+  try {
+    const list = await navigator.mediaDevices.enumerateDevices();
+    virtualDevices = list.filter((d) => d.kind === 'audiooutput'
+      && !['default', 'communications'].includes(d.deviceId) && VIRTUAL_DEVICE.test(d.label))
+      .sort((a, b) => PREFERRED_DEVICE.test(b.label) - PREFERRED_DEVICE.test(a.label));
+  } catch {
+    virtualDevices = [];
+  }
+  updateMicUi();
+}
+navigator.mediaDevices.addEventListener('devicechange', refreshDevices);
+
+// 저장된 장치를 우선, 없으면 처음 찾은 가상 장치
+function micDevice() {
+  return virtualDevices.find((d) => d.label === state.settings.mic.device) || virtualDevices[0] || null;
+}
+
+function updateMicUi() {
+  if (!state) return;
+  const on = state.settings.mic.enabled;
+  micBtn.setAttribute('aria-pressed', on);
+  micBtn.title = !virtualDevices.length
+    ? '가상 오디오 드라이버(VB-CABLE, BlackHole)를 설치하면 쓸 수 있습니다. 누르면 설정을 엽니다.'
+    : on ? `가상 마이크 켜짐 → ${micDevice().label}` : 'TTS 소리를 가상 마이크로 보냅니다';
+}
+
+micBtn.addEventListener('click', async () => {
+  // 목록은 devicechange로 갱신된다. 없을 때만 다시 찾는다 (드라이버를 막 설치한 경우)
+  if (!virtualDevices.length) await refreshDevices();
+  if (!virtualDevices.length) { // 드라이버가 없으면 켜지 않고 안내를 보여 준다
+    openSettings();
+    document.getElementById('mic-panel').scrollIntoView({ block: 'start' });
+    return;
+  }
+  stop();
+  const mic = state.settings.mic;
+  state.settings = await window.tts.setSettings({
+    ...state.settings, mic: { ...mic, enabled: !mic.enabled, device: mic.device || micDevice().label },
+  });
+  updateMicUi();
+  input.focus();
+});
+
+// 재생 장치를 정한다. 반환값: 마이크 장치(없으면 null)
+async function routeOutput() {
+  const dev = state.settings.mic.enabled ? micDevice() : null;
+  try {
+    await audio.setSinkId(dev ? dev.deviceId : '');
+    return dev;
+  } catch {
+    await audio.setSinkId('').catch(() => {});
+    return null;
+  }
+}
 
 // ───────── 기록 · 재생 ─────────
 
@@ -18,20 +84,33 @@ function setState(item, s, note = '') {
 
 function stop() {
   audio.pause();
+  monitorAudio.pause();
   if (playingItem) setState(playingItem, 'ready');
   playingItem = null;
 }
 
-function play(item) {
+async function play(item) {
   if (!item.audioUrl) return;
   stop();
   playingItem = item;
-  audio.src = item.audioUrl;
   setState(item, 'playing', '재생 중');
-  audio.play().catch((err) => {
+  const dev = await routeOutput();
+  if (playingItem !== item) return; // 장치를 고르는 사이 다른 기록 재생·정지
+  const monitor = dev && state.settings.mic.monitor;
+  let note = '재생 중';
+  if (dev) note = monitor ? '마이크로 보내는 중 · 스피커로도 재생' : '마이크로 보내는 중';
+  else if (state.settings.mic.enabled) note = '가상 마이크 장치를 찾지 못해 스피커로 재생 중';
+  setState(item, 'playing', note);
+  audio.src = item.audioUrl;
+  const plays = [audio.play()];
+  if (monitor) {
+    monitorAudio.src = item.audioUrl;
+    plays.push(monitorAudio.play());
+  }
+  Promise.all(plays).catch((err) => {
     if (err.name === 'AbortError') return; // 다른 기록 재생·정지로 끊긴 것: 오류 아님
+    if (playingItem === item) stop();
     setState(item, 'ready', `재생 실패: ${err.message}`);
-    playingItem = null;
   });
 }
 
@@ -197,7 +276,7 @@ function updateLabel() {
 
 function showPanel() {
   const engine = f.engine.value;
-  for (const p of sForm.querySelectorAll('.panel')) p.hidden = p.dataset.engine !== engine;
+  for (const p of sForm.querySelectorAll('.panel[data-engine]')) p.hidden = p.dataset.engine !== engine;
 }
 
 function updateModelStatus(progress) {
@@ -258,9 +337,25 @@ function fillForm() {
   f['sv-user'].value = s.server.user;
   f['sy-voice'].value = s.system.voice;
   f['sy-rate'].value = s.system.rate;
+  fillMicDevices();
+  f['mic-monitor'].checked = s.mic.monitor;
   syncOutputs();
   showPanel();
   updateModelStatus();
+}
+
+function fillMicDevices() {
+  const select = f['mic-device'];
+  const hint = document.getElementById('mic-hint');
+  select.length = 0;
+  for (const d of virtualDevices) select.add(new Option(d.label, d.label));
+  const found = virtualDevices.length > 0;
+  if (!found) select.add(new Option('가상 오디오 장치 없음', ''));
+  else select.value = micDevice().label;
+  select.disabled = f['mic-monitor'].disabled = !found;
+  hint.textContent = found
+    ? '다른 앱의 마이크 입력은 짝이 되는 장치로 고르세요 (VB-CABLE: "CABLE Output", BlackHole: 같은 이름). 켜고 끄기는 위쪽 🎙 버튼.'
+    : '가상 오디오 장치를 찾지 못했습니다. 드라이버를 설치한 뒤 이 창을 다시 여세요.';
 }
 
 function syncOutputs() {
@@ -277,6 +372,11 @@ function readForm() {
       steps: Number(f['st-steps'].value), speed: Number(f['st-speed'].value),
     },
     system: { voice: f['sy-voice'].value, rate: Number(f['sy-rate'].value) },
+    mic: {
+      enabled: state.settings.mic.enabled, // 켜고 끄기는 헤더 버튼에서
+      device: f['mic-device'].value || state.settings.mic.device,
+      monitor: f['mic-monitor'].checked,
+    },
   };
 }
 
@@ -287,7 +387,8 @@ function isHttpUrl(value) {
 function openSettings() {
   fillForm();
   loadSystemVoices();
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
+  refreshDevices().then(fillMicDevices); // 드라이버를 막 설치한 경우를 위해 다시 찾는다
 }
 
 async function init() {
@@ -302,6 +403,7 @@ async function init() {
     langSel.add(new Option(label, code));
   }
   updateLabel();
+  await refreshDevices();
   if (state.firstRun) openSettings();
 }
 
@@ -323,6 +425,7 @@ sForm.addEventListener('submit', async (e) => {
   state.settings = await window.tts.setSettings(next);
   state.firstRun = false;
   updateLabel();
+  updateMicUi();
   input.focus();
 });
 f['sv-url'].addEventListener('input', () => f['sv-url'].setCustomValidity(''));

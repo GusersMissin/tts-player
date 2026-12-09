@@ -8,6 +8,8 @@ const DEFAULTS = Object.freeze({
   server: { url: '', user: 'tts-player' },
   supertonic: { voice: 'F1', lang: 'auto', steps: 8, speed: 1.05 },
   system: { voice: '', rate: 1 },
+  // 가상 마이크: 가상 오디오 케이블(VB-CABLE, BlackHole 등)로 재생해 다른 앱에서 마이크처럼 쓴다
+  mic: { enabled: false, device: '', monitor: true },
 });
 
 const clamp = (v, min, max, fallback) => {
@@ -19,7 +21,7 @@ const str = (v, fallback) => (typeof v === 'string' ? v.trim() : fallback);
 // 잘못되었거나 빠진 값을 기본값으로 채운다
 function normalize(raw = {}) {
   const d = DEFAULTS;
-  const s = raw.server || {}, st = raw.supertonic || {}, sy = raw.system || {};
+  const s = raw.server || {}, st = raw.supertonic || {}, sy = raw.system || {}, mic = raw.mic || {};
   return {
     engine: ENGINES.includes(raw.engine) ? raw.engine : d.engine,
     server: { url: str(s.url, d.server.url), user: str(s.user, d.server.user) || d.server.user },
@@ -30,6 +32,11 @@ function normalize(raw = {}) {
       speed: clamp(st.speed, 0.7, 2.0, d.supertonic.speed),
     },
     system: { voice: str(sy.voice, d.system.voice), rate: clamp(sy.rate, 0.5, 2.0, d.system.rate) },
+    mic: {
+      enabled: typeof mic.enabled === 'boolean' ? mic.enabled : d.mic.enabled,
+      device: str(mic.device, d.mic.device), // 장치 이름(label). deviceId는 바뀔 수 있어 이름으로 찾는다
+      monitor: typeof mic.monitor === 'boolean' ? mic.monitor : d.mic.monitor,
+    },
   };
 }
 
