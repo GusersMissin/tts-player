@@ -3,6 +3,8 @@
   "productName": "TTS Player",
   "version": "2.0.0",
   "private": true,
+  "license": "MIT",
+  "author": "GusersMissin",
   "description": "텍스트를 음성으로 바꿔 재생하는 데스크톱 앱 (Supertonic 로컬 · TTS 서버 · OS 음성)",
   "main": "main.js",
   "scripts": {
@@ -24,6 +26,10 @@
       "style.css",
       "!node_modules/onnxruntime-node/bin/napi-v*/!(${platform})/**",
       "!node_modules/onnxruntime-node/bin/napi-v*/${platform}/!(${arch})/**"
+    ],
+    "extraResources": [
+      { "from": "../LICENSE", "to": "LICENSE.txt" },
+      { "from": "../THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
     ],
     "asarUnpack": [
       "node_modules/onnxruntime-node/bin/**"

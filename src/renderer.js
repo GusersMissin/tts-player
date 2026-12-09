@@ -352,10 +352,12 @@ deleteBtn.addEventListener('click', async () => {
   state.supertonic.downloaded = false;
   updateModelStatus();
 });
-document.getElementById('model-link').addEventListener('click', (e) => {
-  e.preventDefault();
-  window.tts.openExternal(e.target.href);
-});
+for (const a of document.querySelectorAll('a.external')) {
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.tts.openExternal(a.href);
+  });
+}
 
 // 모델 다운로드 진행률: 설정 창과, 기다리는 기록에 함께 표시
 window.tts.onModelProgress((p) => {

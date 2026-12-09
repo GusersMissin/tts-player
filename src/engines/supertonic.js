@@ -1,5 +1,7 @@
 // Supertonic-3 로컬 엔진 (onnxruntime-node, CPU).
 // 추론 순서는 공식 Python 패키지(supertonic 1.3.1)의 core.Supertonic 과 같다.
+// Ported from supertonic-py, Copyright (c) 2025 Supertone Inc., MIT License.
+// See THIRD_PARTY_NOTICES.md.
 const fs = require('fs');
 const path = require('path');
 const { preprocess, chunkText, detectLang, toIds } = require('./supertonic-text');

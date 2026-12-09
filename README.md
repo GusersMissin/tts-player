@@ -121,5 +121,8 @@ GitHub Actions가 Windows · macOS에서 빌드해 Release를 만들고 파일�
 
 ## 라이선스
 
-- 이 저장소의 코드에는 아직 라이선스를 정하지 않았습니다. 라이선스가 없으면 저작권법상 모든 권리는 저작자에게 있습니다.
-- Supertonic 모델은 Supertone Inc.의 것으로 [OpenRAIL-M 라이선스](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)를 따릅니다. 모델 파일은 이 저장소나 배포 파일에 들어 있지 않고, 사용자가 앱에서 직접 내려받습니다.
+- 이 저장소의 코드는 [MIT 라이선스](LICENSE)를 따릅니다. 소프트웨어는 "있는 그대로" 제공되며, 어떤 보증도 하지 않고 사용으로 생긴 문제에 책임지지 않습니다.
+- `src/engines/supertonic*.js`는 Supertone Inc.의 [supertonic-py](https://github.com/supertone-inc/supertonic-py)(MIT 라이선스)를 옮긴 것입니다. 원저작권 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.
+- Supertonic 모델은 Supertone Inc.의 것으로 [OpenRAIL-M 라이선스](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)를 따릅니다. 모델 파일은 이 저장소나 배포 파일에 들어 있지 않고, 사용자가 앱에서 직접 내려받습니다. 모델을 내려받아 쓰면 이 라이선스의 사용 제한에 동의하는 것이며, 만든 음성을 쓰는 책임은 사용자에게 있습니다.
+- 배포 파일에는 Electron, Chromium, ONNX Runtime 등 제3자 소프트웨어가 들어 있고, 각각 자기 라이선스를 따릅니다. 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)와 앱 안의 라이선스 파일(`LICENSE.txt`, `THIRD_PARTY_NOTICES.md`, `LICENSE.electron.txt`, `LICENSES.chromium.html`)에 있습니다.
+- 이 프로젝트는 Supertone Inc.와 관계없는 비공식 개인 프로젝트입니다. Supertone, Supertonic을 비롯한 이름과 상표는 각 소유자의 것입니다.
