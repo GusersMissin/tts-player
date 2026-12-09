@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; media-src blob:; style-src 'self'; script-src 'self'">
+  <title>TTS Player</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="bar">
+    <span id="engine-label"></span>
+    <button type="button" id="open-settings" title="설정" aria-label="설정">⚙</button>
+  </header>
+  <main id="history" aria-live="polite">
+    <p id="empty">텍스트를 입력하고 재생을 누르세요.<br>기록을 누르면 다시 들을 수 있습니다.</p>
+  </main>
+  <form id="composer">
+    <textarea id="input" rows="2" maxlength="20000"
+              placeholder="텍스트 입력 후 Enter (줄바꿈 Shift+Enter)" autofocus></textarea>
+    <button type="button" id="stop" title="정지" aria-label="정지">■</button>
+    <button type="submit" id="send" title="재생" aria-label="재생">▶</button>
+  </form>
+
+  <dialog id="settings">
+    <form id="settings-form" method="dialog" novalidate>
+      <h2>설정</h2>
+
+      <fieldset class="engines">
+        <legend>음성 엔진</legend>
+        <label><input type="radio" name="engine" value="supertonic">
+          <span><b>Supertonic</b> <small>이 PC에서 실행 · 자연스러운 음성</small></span></label>
+        <label><input type="radio" name="engine" value="server">
+          <span><b>TTS 서버</b> <small>로컬 또는 내부망 서버</small></span></label>
+        <label><input type="radio" name="engine" value="system">
+          <span><b>OS 기본 음성</b> <small>설치 없이 바로 · 기계음에 가까움</small></span></label>
+      </fieldset>
+
+      <fieldset class="panel" data-engine="supertonic">
+        <legend>Supertonic</legend>
+        <div class="model-row">
+          <span id="model-status"></span>
+          <button type="button" id="model-download">내려받기</button>
+          <button type="button" id="model-delete" class="subtle">삭제</button>
+        </div>
+        <progress id="model-progress" max="1" value="0" hidden></progress>
+        <label>목소리 <select name="st-voice" id="st-voice"></select></label>
+        <label>언어 <select name="st-lang" id="st-lang"></select></label>
+        <label>품질 (스텝) <input type="number" name="st-steps" min="1" max="30" step="1">
+          <small>낮을수록 빠르고, 높을수록 깨끗함 (기본 8)</small></label>
+        <label>속도 <input type="range" name="st-speed" min="0.7" max="2" step="0.05">
+          <output id="st-speed-out"></output></label>
+        <p class="hint">모델: <a href="https://huggingface.co/Supertone/supertonic-3" id="model-link">Supertone/supertonic-3</a> (OpenRAIL-M)</p>
+      </fieldset>
+
+      <fieldset class="panel" data-engine="server">
+        <legend>TTS 서버</legend>
+        <label>주소 <input type="url" name="sv-url" placeholder="http://127.0.0.1:8100/api/tts" spellcheck="false"></label>
+        <label>user 값 <input type="text" name="sv-user" spellcheck="false"></label>
+        <p class="hint">POST로 <code>{"text", "user"}</code>를 보내고 WAV를 받는 서버</p>
+      </fieldset>
+
+      <fieldset class="panel" data-engine="system">
+        <legend>OS 기본 음성</legend>
+        <label>목소리 <select name="sy-voice" id="sy-voice"><option value="">시스템 기본</option></select></label>
+        <label>속도 <input type="range" name="sy-rate" min="0.5" max="2" step="0.1">
+          <output id="sy-rate-out"></output></label>
+        <p class="hint" id="sy-hint"></p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="settings-cancel" class="subtle">취소</button>
+        <button type="submit" id="settings-save" class="primary">저장</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="renderer.js"></script>
+</body>
+</html>

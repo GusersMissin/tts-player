@@ -1,0 +1,63 @@
+{
+  "name": "tts-player",
+  "productName": "TTS Player",
+  "version": "2.0.0",
+  "private": true,
+  "description": "텍스트를 음성으로 바꿔 재생하는 데스크톱 앱 (Supertonic 로컬 · TTS 서버 · OS 음성)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist:win": "electron-builder --win portable --x64",
+    "dist:mac": "electron-builder --mac --arm64"
+  },
+  "build": {
+    "appId": "local.tts.player",
+    "files": [
+      "main.js",
+      "preload.js",
+      "settings.js",
+      "wav.js",
+      "engines/**",
+      "index.html",
+      "renderer.js",
+      "style.css"
+    ],
+    "asarUnpack": [
+      "node_modules/onnxruntime-node/bin/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false,
+      "files": [
+        "!node_modules/onnxruntime-node/bin/napi-v*/{linux,darwin}/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**"
+      ]
+    },
+    "portable": {
+      "artifactName": "TTS-Player-${version}-win-x64.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities",
+      "identity": null,
+      "artifactName": "TTS-Player-${version}-mac-${arch}.${ext}",
+      "files": [
+        "!node_modules/onnxruntime-node/bin/napi-v*/{linux,win32}/**"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^38.3.0",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "onnxruntime-node": "^1.31.1"
+  }
+}

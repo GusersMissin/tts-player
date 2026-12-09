@@ -1,0 +1,11 @@
+name: 기능 제안
+description: 있으면 좋겠는 기능을 알려 주세요
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 어떤 기능인가요?
+      description: 어떤 상황에서 왜 필요한지도 함께 적어 주세요
+    validations:
+      required: true
