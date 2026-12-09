@@ -1,7 +1,7 @@
 {
   "name": "tts-player",
   "productName": "TTS Player",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "license": "MIT",
   "author": "GusersMissin",
@@ -28,8 +28,14 @@
       "!node_modules/onnxruntime-node/bin/napi-v*/${platform}/!(${arch})/**"
     ],
     "extraResources": [
-      { "from": "../LICENSE", "to": "LICENSE.txt" },
-      { "from": "../THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
     ],
     "asarUnpack": [
       "node_modules/onnxruntime-node/bin/**"
